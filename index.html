@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Friday Night Funkin' - Cosmic Beats</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+    user-select: none;
+  }
+  body, html {
+    height: 100%;
+    overflow: hidden;
+    background: #111;
+    color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #splash, #menu, #musicCategoryMenu, #musicList, #difficultySelect, #endScreen, #rankingScreen, #scenarioSelect, #configScreen, #creditsScreen {
+    display: none;
+    position: fixed;
+    left: 0; top: 0; right: 0; bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #181e3be8;
+    z-index: 10;
+    gap: 15px;
+    padding: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+  }
+  #splash { background: #070c1a; z-index: 100; }
+  #menu { background: #10132b; }
+  #musicCategoryMenu, #musicList, #difficultySelect, #rankingScreen, #scenarioSelect, #configScreen, #creditsScreen { background: #181e3be8; }
+  #endScreen { background: #111e; }
+  #scenarioSelect { z-index: 1000; }
+  #logo {
+    width: 280px;
+    margin-bottom: 18px;
+    image-rendering: auto;
+    filter: drop-shadow(0 0 30px #08f5);
+  }
+  button, .universal-btn {
+    background: #1c1857;
+    border: 2px solid #08f;
+    color: #fff;
+    padding: 18px 46px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 16px;
+    box-shadow: 0 0 16px #08f1;
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, color 0.2s;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    width: 220px;
+    outline: none;
+    letter-spacing: 1px;
+    display: block;
+  }
+  button:hover, .universal-btn:hover {
+    background: #08f;
+    color: #111;
+    border-color: #fff;
+  }
+  #letsgo { margin-top: 20px; }
+  #musicCategoryMenu .music-category-btn, #musicButtonsContainer button, #scenarioButtonsContainer button {
+    margin-left: auto; margin-right: auto;
+  }
+  #musicButtonsContainer, #scenarioButtonsContainer {
+    max-height: 60vh;
+    overflow-y: auto;
+    width: 100%;
+  }
+  #logo { width: 280px; }
+  #gameScreen {
+    display: none;
+    background: #10132bd9;
+    position: fixed;
+    left: 0; top: 0; right: 0; bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 10;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    gap: 0;
+    padding-top: 40px;
+    padding-left: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+  }
+  #gameContainer {
+    position: relative;
+    width: 360px;
+    height: 520px;
+    border: 3px solid #08f;
+    background: #222;
+    overflow: hidden;
+    border-radius: 10px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 0;
+  }
+  #bgVideo, #bgVideoRock, #bgVideoPlug, #customScenarioBg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    left: 0; top: 0;
+    pointer-events: none;
+    display: none;
+    border-radius: 10px;
+  }
+  #customScenarioImg {
+    display: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    left: 0; top: 0;
+    pointer-events: none;
+    border-radius: 10px;
+  }
+  #hitZone {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 90px;
+    border: 2px solid transparent;
+    z-index: 20;
+  }
+  #notesContainer {
+    position: absolute;
+    width: 320px;
+    height: 480px;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    overflow: visible;
+    z-index: 10;
+  }
+  .note {
+    position: absolute;
+    width: 70px;
+    height: 70px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    top: -70px;
+    transition: filter 0.1s;
+  }
+  .note.left { left: 0; background-image: url('esquerda.png'); }
+  .note.down { left: 80px; background-image: url('baixo.png'); }
+  .note.up { left: 160px; background-image: url('cima.png'); }
+  .note.right { left: 240px; background-image: url('direita.png'); }
+  #fixedArrowsContainer {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    width: 320px;
+    height: 70px;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: space-between;
+    z-index: 30;
+  }
+  .fixedArrow {
+    width: 70px;
+    height: 70px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.8;
+    cursor: pointer;
+    user-select: none;
+    transition: opacity 0.2s;
+  }
+  .fixedArrow.left { background-image: url('esquerda.png'); }
+  .fixedArrow.down { background-image: url('baixo.png'); }
+  .fixedArrow.up { background-image: url('cima.png'); }
+  .fixedArrow.right { background-image: url('direita.png'); }
+  .fixedArrow.active {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px #08f);
+  }
+  #lifeBarContainer {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 26px;
+    background: #0a0833;
+    border: 2px solid #08f;
+    border-radius: 14px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 0 8px #08f4;
+  }
+  #lifeBar {
+    height: 100%;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #4caf50 0%, #ffeb3b 60%, #f44336 100%);
+    transition: width 0.18s cubic-bezier(.4,2,.3,1), background 0.18s;
+    box-shadow: 0 0 12px #0ff8;
+  }
+  #lifeText {
+    margin-left: 12px;
+    color: #fff;
+    font-weight: bold;
+    text-shadow: 0 1px 6px #08f;
+    font-size: 1.2rem;
+    z-index: 50;
+    letter-spacing: 1px;
+    width: 60px;
+    text-align: left;
+    user-select: none;
+  }
+  #scoreBoard {
+    margin-top: 0;
+    font-size: 1.1rem;
+    text-align: center;
+  }
+  #bottomControls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    margin-top: 18px;
+    margin-bottom: 0;
+    z-index: 50;
+    position: relative;
+  }
+  #comboMessage {
+    position: absolute;
+    top: 10px;
+    width: 100%;
+    text-align: center;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: #08f;
+    opacity: 0;
+    transition: opacity 0.5s ease-out;
+    user-select: none;
+    pointer-events: none;
+    z-index: 50;
+  }
+  .flashCombo {
+    opacity: 1 !important;
+    animation: comboFlash 0.5s;
+  }
+  @keyframes comboFlash {
+    0% { color: #fff; }
+    70% { color: #08f; }
+    100% { color: #08f; }
+  }
+  #endScreen {
+    gap: 10px;
+    font-size: 1.3rem;
+  }
+  #endScreen button {
+    width: 220px;
+  }
+  #endRanking {
+    margin: 10px 0;
+    background: #1c1857;
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 12px 6px 12px;
+    max-width: 340px;
+    width: 95%;
+    font-size: 1rem;
+    border: 2px solid #08f;
+    box-shadow: 0 0 8px #08f8;
+    display: none;
+  }
+  #endRanking h3 {
+    color: #08f;
+    font-size: 1.2rem;
+    margin: 0 0 8px 0;
+    text-align: center;
+  }
+  #endRanking table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.97em;
+    margin-bottom: 5px;
+  }
+  #endRanking th, #endRanking td {
+    padding: 2px 4px;
+    text-align: center;
+    border-bottom: 1px solid #333540;
+  }
+  #endRanking th {
+    color: #fff;
+    background: #222a;
+    font-size: 0.97em;
+  }
+  #pauseButton, #menuButton {
+    width: 220px;
+    background: #1c1857;
+    border: 2px solid #08f;
+    color: #fff;
+    padding: 18px 46px;
+    font-size: 1.5rem;
+    font-weight: bold;
+    border-radius: 16px;
+    box-shadow: 0 0 16px #08f1;
+    cursor: pointer;
+    transition: background 0.3s, border-color 0.3s, color 0.2s;
+    margin-bottom: 10px;
+    outline: none;
+    letter-spacing: 1px;
+    display: block;
+  }
+  #pauseButton:hover, #menuButton:hover {
+    background: #08f;
+    color: #111;
+    border-color: #fff;
+  }
+  #rankingScreen {
+    justify-content: flex-start;
+    background: #10132b;
+  }
+  #rankingScreen h2 {
+    margin-bottom: 10px;
+    color: #08f;
+  }
+  #globalRankingContainer {
+    max-width: 360px;
+    width: 95vw;
+    background: #181e3b;
+    border-radius: 16px;
+    padding: 10px 10px;
+    border: 2px solid #048;
+    box-shadow: 0 0 12px #08f6;
+    margin-bottom: 18px;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+  #globalRankingContainer table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1em;
+  }
+  #globalRankingContainer th, #globalRankingContainer td {
+    padding: 3px 6px;
+    text-align: center;
+    border-bottom: 1px solid #223;
+    font-size: 1em;
+  }
+  #globalRankingContainer th {
+    color: #fff;
+    background: #222a;
+  }
+  #globalRankingContainer caption {
+    color: #08f;
+    font-weight: bold;
+    font-size: 1.1em;
+    margin-bottom: 3px;
+  }
+  @media (max-width: 400px) {
+    #gameContainer {
+      width: 320px;
+      height: 480px;
+    }
+    #notesContainer, #fixedArrowsContainer {
+      width: 280px;
+    }
+    .note, .fixedArrow {
+      width: 60px;
+      height: 60px;
+    }
+    .note.down { left: 70px; }
+    .note.up { left: 140px; }
+    .note.right { left: 210px; }
+    #fixedArrowsContainer {
+      width: 280px;
+    }
+    #logo { width: 200px; }
+    button, .universal-btn, #pauseButton, #menuButton { font-size: 1.1rem; padding: 12px 20px; }
+    #lifeBarContainer { width: 220px; }
+    #musicCategoryMenu, #musicButtonsContainer, #scenarioButtonsContainer { width: 96vw; min-width: 0; }
+    #globalRankingContainer { max-width: 98vw; }
+    #bottomControls { width: 100vw; }
+  }
+  .shake {
+    animation: shake 0.15s;
+  }
+  @keyframes shake {
+    0% { transform: translateX(0px);}
+    25% { transform: translateX(-10px);}
+    50% { transform: translateX(10px);}
+    75% { transform: translateX(-10px);}
+    100% { transform: translateX(0px);}
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <img id="logo" src="cosmicbeats.png" alt="Cosmic Beats Logo" />
+  <button id="letsgo" onclick="playClickSound();showMenu()">Let&#39;s Go</button>
+</div>
+
+<!-- MENU PRINCIPAL -->
+<div id="menu">
+  <h1>Cosmic Beats</h1>
+  <button onclick="playClickSound();startGameRandom()">Jogar (Música Aleatória)</button>
+  <button onclick="playClickSound();openMusicCategories()">Músicas</button>
+  <button onclick="playClickSound();showGlobalRanking()">Ranking</button>
+  <button onclick="document.getElementById('addMusicInput').click();">Adicionar Música</button>
+  <input type="file" id="addMusicInput" accept=".mp3,audio/mp3" style="display:none;">
+  <button onclick="document.getElementById('addScenarioInput').click();">Adicionar Cenário</button>
+  <input type="file" id="addScenarioInput" accept=".mp4,image/*" style="display:none;">
+  <button onclick="playClickSound();openConfigScreen()">Configurações</button>
+  <button onclick="playClickSound();openCreditsScreen()">Créditos</button>
+</div>
+
+<!-- MENU DE CATEGORIAS DE MÚSICA (centralizado!) -->
+<div id="musicCategoryMenu">
+  <h2>Escolha a Categoria</h2>
+  <button class="music-category-btn" onclick="playClickSound();openMusicList('alien')">Alien Stage</button>
+  <button class="music-category-btn" onclick="playClickSound();openMusicList('plug')">Plug</button>
+  <button class="music-category-btn" onclick="playClickSound();openMusicList('rock')">Rock</button>
+  <button class="music-category-btn" onclick="playClickSound();openMusicList('added')">Adicionadas</button>
+  <button onclick="playClickSound();backToMenu()">Voltar</button>
+</div>
+
+<!-- LISTA DE MÚSICAS -->
+<div id="musicList">
+  <h2 id="musicListTitle">Músicas</h2>
+  <div id="musicButtonsContainer"></div>
+  <button onclick="playClickSound();backToCategories()">Voltar</button>
+</div>
+
+<!-- SELEÇÃO DE DIFICULDADE -->
+<div id="difficultySelect">
+  <h2>Selecione a Dificuldade</h2>
+  <button onclick="playClickSound();setDifficulty('easy')">Fácil</button>
+  <button onclick="playClickSound();setDifficulty('medium')">Médio</button>
+  <button onclick="playClickSound();setDifficulty('hard')">Impossível</button>
+</div>
+
+<!-- SELEÇÃO DE CENÁRIO -->
+<div id="scenarioSelect">
+  <h2>Escolha um cenário</h2>
+  <div id="scenarioButtonsContainer"></div>
+  <button onclick="playClickSound();closeScenarioSelect()">Voltar</button>
+</div>
+
+<!-- TELA DE CONFIGURAÇÕES -->
+<div id="configScreen">
+  <h2>Configurar Teclas</h2>
+  <form id="configKeysForm" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+    <label>Esquerda: <input type="text" id="keyLeft" maxlength="1" style="width:40px; text-align:center;"></label>
+    <label>Baixo: <input type="text" id="keyDown" maxlength="1" style="width:40px; text-align:center;"></label>
+    <label>Cima: <input type="text" id="keyUp" maxlength="1" style="width:40px; text-align:center;"></label>
+    <label>Direita: <input type="text" id="keyRight" maxlength="1" style="width:40px; text-align:center;"></label>
+  </form>
+  <button onclick="playClickSound();saveConfigKeys()">Salvar</button>
+  <button onclick="playClickSound();closeConfigScreen()">Voltar</button>
+  <div style="margin-top:12px; color:#ff8c1a;">Se não configurar, teclas padrão: S D F G ou setas</div>
+</div>
+
+<!-- TELA DE CRÉDITOS -->
+<div id="creditsScreen">
+  <h2 style="color:#ff8c1a; font-size:2rem; margin-bottom:18px;">FEITO POR SylverMaserati</h2>
+  <button onclick="playClickSound();closeCreditsScreen()">Voltar</button>
+</div>
+
+<!-- TELA DO JOGO -->
+<div id="gameScreen">
+  <div id="gameContainer">
+    <video id="bgVideo" autoplay loop muted playsinline style="display:none;">
+      <source src="cenarioalien.mp4" type="video/mp4">
+      Seu navegador não suporta vídeo!
+    </video>
+    <video id="bgVideoRock" autoplay loop muted playsinline style="display:none;">
+      <source src="cenariorock.mp4" type="video/mp4">
+      Seu navegador não suporta vídeo!
+    </video>
+    <video id="bgVideoPlug" autoplay loop muted playsinline style="display:none;">
+      <source src="cenarioplu.mp4" type="video/mp4">
+      Seu navegador não suporta vídeo!
+    </video>
+    <video id="customScenarioBg" autoplay loop muted playsinline style="display:none;"></video>
+    <img id="customScenarioImg" style="display:none;">
+    <div id="lifeBarContainer" style="display:none;">
+      <div id="lifeBar" style="width:100%;"></div>
+      <span id="lifeText">100</span>
+    </div>
+    <div id="notesContainer"></div>
+    <div id="hitZone"></div>
+    <div id="fixedArrowsContainer">
+      <div class="fixedArrow left" data-dir="left"></div>
+      <div class="fixedArrow down" data-dir="down"></div>
+      <div class="fixedArrow up" data-dir="up"></div>
+      <div class="fixedArrow right" data-dir="right"></div>
+    </div>
+    <div id="comboMessage"></div>
+  </div>
+  <div id="bottomControls">
+    <div id="scoreBoard">
+      <div id="comboDisplay">Combo: 0</div>
+      <div id="scoreDisplay">Pontos: 0</div>
+      <div id="accuracyDisplay">Precisão: --</div>
+    </div>
+    <button id="pauseButton" onclick="playClickSound();togglePause()">Pausar</button>
+    <button id="menuButton" onclick="playClickSound();endGame()">Sair para Menu</button>
+  </div>
+</div>
+
+<!-- TELA FINAL -->
+<div id="endScreen">
+  <h2>Fim do jogo!</h2>
+  <div id="finalScore">Pontuação: 0</div>
+  <div id="finalCombo">Combo Máximo: 0</div>
+  <div id="finalHits">Notas Acertadas: 0</div>
+  <div id="finalMisses">Notas Perdidas: 0</div>
+  <div id="finalAccuracy">Precisão: 0%</div>
+  <div id="finalMode">Modo: --</div>
+  <div id="finalMusic">Música: --</div>
+  <div id="endRanking"></div>
+  <button onclick="playClickSound();restartGame()">Jogar Novamente</button>
+  <button onclick="playClickSound();goToMenu()">Menu Principal</button>
+</div>
+
+<!-- TELA RANKING GLOBAL -->
+<div id="rankingScreen">
+  <h2>Ranking Global</h2>
+  <div id="globalRankingContainer"></div>
+  <button onclick="playClickSound();closeGlobalRanking()">Voltar ao Menu</button>
+</div>
+
+<audio id="music"></audio>
+<audio id="tema" src="maislegal.mp3" loop></audio>
+<audio id="ratoMenu" src="rato.mp3"></audio>
+
+<script>
+  // ======================= VARIÁVEIS PRINCIPAIS =======================
+  const splash = document.getElementById("splash");
+  const menu = document.getElementById("menu");
+  const musicCategoryMenu = document.getElementById("musicCategoryMenu");
+  const musicList = document.getElementById("musicList");
+  const musicListTitle = document.getElementById("musicListTitle");
+  const musicButtonsContainer = document.getElementById("musicButtonsContainer");
+  const gameScreen = document.getElementById("gameScreen");
+  const endScreen = document.getElementById("endScreen");
+  const difficultySelect = document.getElementById("difficultySelect");
+  const rankingScreen = document.getElementById("rankingScreen");
+  const globalRankingContainer = document.getElementById("globalRankingContainer");
+  const ratoMenu = document.getElementById("ratoMenu");
+
+  const notesContainer = document.getElementById("notesContainer");
+  const fixedArrows = document.querySelectorAll(".fixedArrow");
+  const comboDisplay = document.getElementById("comboDisplay");
+  const scoreDisplay = document.getElementById("scoreDisplay");
+  const accuracyDisplay = document.getElementById("accuracyDisplay");
+  const comboMessage = document.getElementById("comboMessage");
+  const gameContainer = document.getElementById("gameContainer");
+  const music = document.getElementById("music");
+  const bgVideo = document.getElementById("bgVideo");
+  const bgVideoRock = document.getElementById("bgVideoRock");
+  const bgVideoPlug = document.getElementById("bgVideoPlug");
+  const tema = document.getElementById("tema");
+  const lifeBarContainer = document.getElementById("lifeBarContainer");
+  const lifeBar = document.getElementById("lifeBar");
+  const lifeText = document.getElementById("lifeText");
+  const endRanking = document.getElementById("endRanking");
+  const addMusicInput = document.getElementById('addMusicInput');
+  const addScenarioInput = document.getElementById('addScenarioInput');
+  const scenarioSelect = document.getElementById('scenarioSelect');
+  const scenarioButtonsContainer = document.getElementById('scenarioButtonsContainer');
+  const customScenarioBg = document.getElementById('customScenarioBg');
+  const customScenarioImg = document.getElementById('customScenarioImg');
+  const bottomControls = document.getElementById('bottomControls');
+  const pauseButton = document.getElementById('pauseButton');
+  const menuButton = document.getElementById('menuButton');
+  const configScreen = document.getElementById('configScreen');
+  const creditsScreen = document.getElementById('creditsScreen');
+  let currentScenario = null; // {title, file, type}
+
+  let notes = [];
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let hits = 0;
+  let misses = 0;
+  let currentSong = "";
+  let isPaused = false;
+  let noteSpeed = 2.8;
+  let difficulty = 'medium';
+  let currentCategory = "";
+  let life = 100;
+  let gameOver = false;
+  let currentMusicTitle = "";
+  let randomSongMode = false;
+  let playerName = null;
+  let spawnInterval = null;
+  let moveRequest = null;
+  let finishedGameFlag = false;
+  let nextStepAfterDifficulty = null; // "scenario"
+
+  function playClickSound() {
+    try {
+      ratoMenu.currentTime = 0;
+      ratoMenu.play();
+    } catch (e) {}
+  }
+
+  const musicData = {
+    alien: [
+      {title:"Final", file:"final.mp3", duration:"4:31"},
+      {title:"Round 3", file:"round3.mp3", duration:"3:42"},
+      {title:"Round 5", file:"round5.mp3", duration:"3:24"},
+      {title:"Round 1", file:"round1.mp3", duration:"4:09"},
+      {title:"Round 2", file:"round2.mp3", duration:"2:22"},
+      {title:"Round 6", file:"round6.mp3", duration:"4:48"},
+      {title:"Wiege", file:"wiege.mp3", duration:"3:33"},
+      {title:"Karma", file:"karma.mp3", duration:"2:55"},
+      {title:"All In", file:"allin.mp3", duration:"2:30"},
+    ],
+    plug: [
+      {title:"Massaru - Nata", file:"nata.mp3", duration:"2:09"},
+      {title:"Massaru - Savage", file:"savage.mp3", duration:"2:10"},
+      {title:"Brocasito - P90", file:"p90.mp3", duration:"2:03"},
+    ],
+    rock: [
+      {title:"AC/DC - Back in Black", file:"backinblack.mp3", duration:"4:13"},
+      {title:"Guns N' Roses - Sweet Child O' Mine", file:"sweet.mp3", duration:"5:02"},
+    ],
+    added: []
+  };
+
+  // ========== ADICIONAR MÚSICA ==========
+  function getAddedMusics() {
+    return JSON.parse(localStorage.getItem("fnf_added_musics") || "[]");
+  }
+  function saveAddedMusic(title, fileURL, duration) {
+    let musics = getAddedMusics();
+    musics.push({title, file: fileURL, duration});
+    localStorage.setItem("fnf_added_musics", JSON.stringify(musics));
+  }
+  function reloadAddedMusics() {
+    musicData.added = getAddedMusics();
+  }
+  addMusicInput.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const fileURL = URL.createObjectURL(file);
+    const tempAudio = document.createElement("audio");
+    tempAudio.src = fileURL;
+    tempAudio.preload = "metadata";
+    tempAudio.onloadedmetadata = function() {
+      const durationSec = tempAudio.duration;
+      if (!isFinite(durationSec) || durationSec < 1) {
+        alert("Não foi possível identificar a duração da música.");
+        return;
+      }
+      const min = Math.floor(durationSec/60);
+      const sec = Math.round(durationSec%60).toString().padStart(2,"0");
+      const durationStr = `${min}:${sec}`;
+      let title = prompt("Nome da música:", file.name.replace(".mp3",""));
+      if (!title) title = file.name.replace(".mp3","");
+      saveAddedMusic(title, fileURL, durationStr);
+      reloadAddedMusics();
+      alert("Música adicionada! Agora está disponível na categoria 'Adicionadas'.");
+      addMusicInput.value = "";
+    };
+    tempAudio.onerror = function() {
+      alert("Erro ao carregar música.");
+    };
+  });
+
+  // ========== ADICIONAR CENÁRIO ==========
+  function getAddedScenarios() {
+    return JSON.parse(localStorage.getItem("fnf_added_scenarios") || "[]");
+  }
+  function saveAddedScenario(title, fileURL, type) {
+    let scenarios = getAddedScenarios();
+    scenarios.push({title, file: fileURL, type: type});
+    localStorage.setItem("fnf_added_scenarios", JSON.stringify(scenarios));
+  }
+  function reloadAddedScenarios() {}
+  addScenarioInput.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    const fileURL = URL.createObjectURL(file);
+    let type = file.type.startsWith('video') ? 'video' : 'image';
+    let title = prompt("Nome do cenário:", file.name.replace(/\.(mp4|jpg|jpeg|png|gif)$/i,""));
+    if (!title) title = file.name;
+    saveAddedScenario(title, fileURL, type);
+    alert("Cenário adicionado! Agora está disponível.");
+    addScenarioInput.value = "";
+  });
+
+  // MENU DE ESCOLHA DE CENÁRIOS
+  function openScenarioSelect() {
+    reloadAddedScenarios();
+    scenarioSelect.style.display = "flex";
+    scenarioButtonsContainer.innerHTML = "";
+    let html = "";
+    html += `<button onclick="playClickSound();selectScenario('alien')">Alien Stage (Padrão)</button>`;
+    html += `<button onclick="playClickSound();selectScenario('plug')">Plug (Padrão)</button>`;
+    html += `<button onclick="playClickSound();selectScenario('rock')">Rock (Padrão)</button>`;
+    let scenarios = getAddedScenarios();
+    scenarios.forEach((s, i) => {
+      html += `<button onclick="playClickSound();selectScenario(${i}, true)">${s.title}</button>`;
+    });
+    scenarioButtonsContainer.innerHTML = html;
+  }
+  function closeScenarioSelect() {
+    scenarioSelect.style.display = "none";
+  }
+  function selectScenario(id, isCustom=false) {
+    if (isCustom) {
+      let scenarios = getAddedScenarios();
+      currentScenario = scenarios[id];
+    } else {
+      currentScenario = {title:id, type:'default'};
+    }
+    closeScenarioSelect();
+    nextStepAfterDifficulty = null;
+    startGame(currentSong, currentCategory, currentMusicTitle);
+  }
+
+  // ====== RESTANTE DO JOGO PADRÃO ======
+
+  function hideAllPages() {
+    [
+      splash, menu, musicCategoryMenu, musicList, difficultySelect, gameScreen, endScreen, rankingScreen, scenarioSelect, configScreen, creditsScreen
+    ].forEach(page => page.style.display = "none");
+    document.body.scrollTop = 0;
+    document.documentElement.scrollTop = 0;
+  }
+
+  function showMenu() {
+    hideAllPages();
+    menu.style.display = "flex";
+    if(tema.paused) {
+      tema.currentTime = 0;
+      tema.play();
+    }
+    resetGame(true);
+    currentScenario = null;
+  }
+
+  function openMusicCategories() {
+    hideAllPages();
+    musicCategoryMenu.style.display = "flex";
+    resetGame(true);
+    currentScenario = null;
+  }
+
+  function openMusicList(category) {
+    hideAllPages();
+    musicList.style.display = "flex";
+    musicButtonsContainer.innerHTML = "";
+    musicListTitle.textContent = "Músicas - " + capitalize(category);
+
+    if (category === "added") reloadAddedMusics();
+
+    const musics = musicData[category] || [];
+    currentCategory = category;
+
+    if(musics.length === 0) {
+      musicButtonsContainer.innerHTML = "<i>Sem músicas nessa categoria.</i>";
+    } else {
+      musics.forEach(m => {
+        const btn = document.createElement("button");
+        btn.textContent = m.title + " (" + m.duration + ")";
+        btn.onclick = function() {
+          playClickSound();
+          selectDifficulty(m.file, category, m.title);
+        };
+        musicButtonsContainer.appendChild(btn);
+      });
+    }
+  }
+
+  function selectDifficulty(file, category, title="") {
+    hideAllPages();
+    difficultySelect.style.display = "flex";
+    currentSong = file;
+    currentCategory = category;
+    currentMusicTitle = title;
+    randomSongMode = false;
+    resetGame(true);
+    nextStepAfterDifficulty = "scenario";
+  }
+
+  function setDifficulty(level) {
+    difficulty = level;
+    if(level === 'easy') noteSpeed = 2.2;
+    if(level === 'medium') noteSpeed = 4.8;
+    if(level === 'hard') noteSpeed = 7.2;
+    hideAllPages();
+    if (nextStepAfterDifficulty === "scenario") {
+      openScenarioSelect();
+    } else {
+      startGame(currentSong, currentCategory, currentMusicTitle);
+    }
+  }
+
+  function backToMenu() {
+    showMenu();
+  }
+
+  function backToCategories() {
+    openMusicCategories();
+  }
+
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function startGameRandom() {
+    let allMusics = [];
+    let allCategories = [];
+    let allTitles = [];
+    Object.keys(musicData).forEach(cat => {
+      if(cat === "added") reloadAddedMusics();
+      musicData[cat].forEach(mus => {
+        allMusics.push(mus.file);
+        allCategories.push(cat);
+        allTitles.push(mus.title || mus.file);
+      });
+    });
+    if(allMusics.length === 0) return alert("Nenhuma música disponível!");
+    const randomIndex = Math.floor(Math.random() * allMusics.length);
+    currentSong = allMusics[randomIndex];
+    currentCategory = allCategories[randomIndex];
+    currentMusicTitle = allTitles[randomIndex];
+    randomSongMode = true;
+    hideAllPages();
+    difficultySelect.style.display = "flex";
+    resetGame(true);
+    nextStepAfterDifficulty = "scenario";
+  }
+
+  function startGame(musicFile, category, mtitle) {
+    resetGame(true);
+
+    hideAllPages();
+    gameScreen.style.display = "flex";
+    currentSong = musicFile;
+    currentCategory = category;
+    currentMusicTitle = mtitle;
+    gameOver = false;
+    finishedGameFlag = false;
+
+    music.src = musicFile;
+    music.currentTime = 0;
+    music.play();
+
+    if(!tema.paused) tema.pause();
+
+    bgVideo.style.display = "none";
+    bgVideoRock.style.display = "none";
+    bgVideoPlug.style.display = "none";
+    bgVideo.pause();
+    bgVideoRock.pause();
+    bgVideoPlug.pause();
+    customScenarioBg.style.display = "none";
+    customScenarioImg.style.display = "none";
+
+    if (currentScenario && currentScenario.type === "video") {
+      customScenarioBg.src = currentScenario.file;
+      customScenarioBg.style.display = "block";
+      customScenarioBg.currentTime = 0;
+      customScenarioBg.play();
+    } else if (currentScenario && currentScenario.type === "image") {
+      customScenarioImg.src = currentScenario.file;
+      customScenarioImg.style.display = "block";
+    } else if (currentScenario && currentScenario.type === "default") {
+      if(currentScenario.title === "alien") {
+        bgVideo.style.display = "block";
+        bgVideo.currentTime = 0;
+        bgVideo.play();
+      } else if(currentScenario.title === "rock") {
+        bgVideoRock.style.display = "block";
+        bgVideoRock.currentTime = 0;
+        bgVideoRock.play();
+      } else if(currentScenario.title === "plug") {
+        bgVideoPlug.style.display = "block";
+        bgVideoPlug.currentTime = 0;
+        bgVideoPlug.play();
+      }
+    } else {
+      bgVideo.style.display = "block";
+      bgVideo.currentTime = 0;
+      bgVideo.play();
+    }
+
+    life = 100;
+    updateLifeBar();
+    lifeBarContainer.style.display = "flex";
+    isPaused = false;
+    pauseButton.textContent = "Pausar";
+    if (spawnInterval) clearInterval(spawnInterval);
+    if (moveRequest) cancelAnimationFrame(moveRequest);
+    spawnInterval = setInterval(() => {
+      if(!isPaused && !gameOver) spawnNote();
+    }, 950);
+
+    moveRequest = requestAnimationFrame(moveNotes);
+
+    music.onended = () => {
+      if(!gameOver && !finishedGameFlag) {
+        finishGame();
+      }
+    };
+  }
+
+  function updateLifeBar() {
+    if (life > 100) life = 100;
+    if (life < 0) life = 0;
+    lifeBar.style.width = life + "%";
+    lifeText.textContent = Math.round(life);
+
+    if (life > 60) {
+      lifeBar.style.background = "linear-gradient(90deg, #4caf50 0%, #afff8c 60%, #afff8c 100%)";
+    } else if (life > 30) {
+      lifeBar.style.background = "linear-gradient(90deg, #ffeb3b 0%, #ff9800 100%)";
+    } else {
+      lifeBar.style.background = "linear-gradient(90deg, #f44336 0%, #b71c1c 100%)";
+    }
+    if (life <= 0 && !gameOver && !finishedGameFlag) {
+      finishGame();
+    }
+  }
+
+  function finishGame() {
+    gameOver = true;
+    finishedGameFlag = true;
+    if (!music.paused) music.pause();
+    if (spawnInterval) clearInterval(spawnInterval);
+    spawnInterval = null;
+    if (moveRequest) cancelAnimationFrame(moveRequest);
+    moveRequest = null;
+    showEndScreen();
+  }
+
+  function spawnNote() {
+    const dirs = ["left", "down", "up", "right"];
+    let chordCount = 1;
+    if (noteSpeed >= 4 && Math.random() < 0.23) chordCount = 2;
+    const used = new Set();
+    for(let i=0; i<chordCount; i++) {
+      let idx = Math.floor(Math.random()*dirs.length);
+      while(used.has(idx)) idx = (idx+1)%dirs.length;
+      used.add(idx);
+      const dir = dirs[idx];
+      const note = document.createElement("div");
+      note.classList.add("note", dir);
+      note.style.top = "-70px";
+      note.dataset.dir = dir;
+      note.dataset.spawn = performance.now();
+      notesContainer.appendChild(note);
+      notes.push(note);
+    }
+  }
+
+  function moveNotes() {
+    if(isPaused || gameOver) {
+      moveRequest = requestAnimationFrame(moveNotes);
+      return;
+    }
+    for(let i=notes.length-1; i>=0; i--) {
+      const note = notes[i];
+      let top = parseFloat(note.style.top);
+      top += noteSpeed;
+      if(top > 430) {
+        misses++;
+        combo = 0;
+        updateScore();
+        shake();
+        note.remove();
+        notes.splice(i, 1);
+        life -= 10;
+        updateLifeBar();
+      } else {
+        note.style.top = top + "px";
+      }
+    }
+    moveRequest = requestAnimationFrame(moveNotes);
+  }
+
+  function updateScore() {
+    comboDisplay.textContent = "Combo: " + combo;
+    scoreDisplay.textContent = "Pontos: " + score;
+    let accuracy = hits + misses > 0 ? Math.round((hits / (hits + misses)) * 100) + "%" : "--";
+    accuracyDisplay.textContent = "Precisão: " + accuracy;
+
+    if(combo > 0 && combo % 10 === 0) {
+      comboMessage.textContent = "Multiplicador: x" + (1 + Math.min(4, Math.floor(combo/10))*0.25).toFixed(2);
+      comboMessage.classList.add("flashCombo");
+      setTimeout(() => comboMessage.classList.remove("flashCombo"), 700);
+    }
+    if(combo >= 5 && combo % 10 !== 0) {
+      comboMessage.textContent = "Combo x" + combo + "!";
+      comboMessage.classList.add("flashCombo");
+      setTimeout(() => comboMessage.classList.remove("flashCombo"), 700);
+    }
+  }
+
+  // --------------- CONFIGURAÇÃO DE TECLAS PERSONALIZADAS ---------------
+  function getKeyMap() {
+    // Teclas padrão
+    let keyMap = {
+      s: "left",
+      d: "down",
+      f: "up",
+      g: "right",
+      ArrowLeft: "left",
+      ArrowDown: "down",
+      ArrowUp: "up",
+      ArrowRight: "right"
+    };
+    // Teclas personalizadas do usuário
+    let custom = JSON.parse(localStorage.getItem("fnf_custom_keys") || "{}");
+    if (custom.left) keyMap[custom.left.toLowerCase()] = "left";
+    if (custom.down) keyMap[custom.down.toLowerCase()] = "down";
+    if (custom.up) keyMap[custom.up.toLowerCase()] = "up";
+    if (custom.right) keyMap[custom.right.toLowerCase()] = "right";
+    return keyMap;
+  }
+
+  // Substituição do evento keydown
+  window.addEventListener("keydown", e => {
+    if(isPaused || gameOver) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const keyMap = getKeyMap();
+    if(keyMap[k]) {
+      handleHit(keyMap[k]);
+      flashArrow(keyMap[k]);
+    }
+  });
+
+  fixedArrows.forEach(arrow => {
+    arrow.addEventListener("click", () => {
+      if(isPaused || gameOver) return;
+      handleHit(arrow.dataset.dir);
+      flashArrow(arrow.dataset.dir);
+    });
+    arrow.addEventListener("touchstart", e => {
+      e.preventDefault();
+      if(isPaused || gameOver) return;
+      handleHit(arrow.dataset.dir);
+      flashArrow(arrow.dataset.dir);
+    }, {passive: false});
+  });
+
+  function flashArrow(dir) {
+    const arrow = [...fixedArrows].find(a => a.dataset.dir === dir);
+    if(!arrow) return;
+    arrow.classList.add("active");
+    setTimeout(() => arrow.classList.remove("active"), 150);
+  }
+
+  function handleHit(dir) {
+    let bestIdx = -1, bestDt = 1e9, hitY = 400;
+    for(let i=0; i<notes.length; i++) {
+      const note = notes[i];
+      if(note.dataset.dir === dir) {
+        const top = parseFloat(note.style.top);
+        const dt = Math.abs(top - hitY);
+        if(dt < bestDt) {
+          bestDt = dt;
+          bestIdx = i;
+        }
+      }
+    }
+    const hitWindow = noteSpeed >= 4 ? 55 : noteSpeed >= 2.8 ? 70 : 90;
+    if (bestIdx > -1 && bestDt <= hitWindow) {
+      const note = notes[bestIdx];
+      notesContainer.removeChild(note);
+      notes.splice(bestIdx, 1);
+      hits++;
+      combo++;
+      if(combo > maxCombo) maxCombo = combo;
+      const mult = 1 + Math.min(4, Math.floor(combo/10))*0.25;
+      score += Math.round(100 * mult * (1 - (bestDt/hitWindow) * 0.5));
+      updateScore();
+      flashArrow(dir);
+      flashRing("Ótimo!");
+      life += 5;
+      updateLifeBar();
+      return;
+    }
+    combo = 0;
+    misses++;
+    score = Math.max(0, score-50);
+    updateScore();
+    shake();
+    life -= 10;
+    updateLifeBar();
+  }
+
+  function flashRing(msg) {
+    comboMessage.textContent = msg || "Ótimo!";
+    comboMessage.classList.add("flashCombo");
+    setTimeout(() => comboMessage.classList.remove("flashCombo"), 400);
+  }
+  function shake() {
+    gameContainer.classList.add("shake");
+    setTimeout(() => gameContainer.classList.remove("shake"), 151);
+  }
+
+  function resetGame(full = false) {
+    notes.forEach(n => n.remove());
+    notes = [];
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    hits = 0;
+    misses = 0;
+    updateScore();
+    life = 100;
+    updateLifeBar();
+    lifeBarContainer.style.display = "none";
+    gameOver = false;
+    finishedGameFlag = false;
+    endRanking.style.display = "none";
+    customScenarioBg.style.display = "none";
+    customScenarioImg.style.display = "none";
+    if (full) {
+      if (spawnInterval) clearInterval(spawnInterval);
+      spawnInterval = null;
+      if (moveRequest) cancelAnimationFrame(moveRequest);
+      moveRequest = null;
+      music.pause();
+      music.currentTime = 0;
+      bgVideo.pause();
+      bgVideoRock.pause();
+      bgVideoPlug.pause();
+      customScenarioBg.pause && customScenarioBg.pause();
+    }
+  }
+
+  function showEndScreen() {
+    hideAllPages();
+    endScreen.style.display = "flex";
+    document.getElementById("finalScore").textContent = "Pontuação: " + score;
+    document.getElementById("finalCombo").textContent = "Combo Máximo: " + maxCombo;
+    document.getElementById("finalHits").textContent = "Notas Acertadas: " + hits;
+    document.getElementById("finalMisses").textContent = "Notas Perdidas: " + misses;
+    document.getElementById("finalAccuracy").textContent = "Precisão: " + (hits + misses > 0 ? Math.round((hits/(hits+misses))*100) : 0) + "%";
+    document.getElementById("finalMode").textContent = "Modo: " + (difficulty==="easy"?"Fácil":difficulty==="medium"?"Médio":"Impossível");
+    document.getElementById("finalMusic").textContent = "Música: " + (currentMusicTitle || currentSong);
+
+    bgVideo.pause();
+    bgVideoRock.pause();
+    bgVideoPlug.pause();
+    customScenarioBg.style.display = "none";
+    customScenarioImg.style.display = "none";
+    lifeBarContainer.style.display = "none";
+
+    saveRanking();
+    renderRanking();
+  }
+
+  function saveRanking() {
+    if (!currentSong) return;
+    if (!playerName) {
+      playerName = localStorage.getItem("fnf_lastname") || null;
+      if (!playerName) {
+        playerName = prompt("Digite seu nome para o ranking:") || "Jogador";
+        localStorage.setItem("fnf_lastname", playerName);
+      }
+    }
+    const data = {
+      nome: playerName,
+      musica: currentMusicTitle || currentSong,
+      file: currentSong,
+      score: score,
+      hits: hits,
+      misses: misses,
+      mode: difficulty,
+      date: new Date().toISOString()
+    };
+    let all = JSON.parse(localStorage.getItem("fnf_ranking") || "{}");
+    if (!all[data.file]) all[data.file] = [];
+    all[data.file].push(data);
+    all[data.file] = all[data.file].sort((a,b)=>b.score-a.score).slice(0,10);
+    localStorage.setItem("fnf_ranking", JSON.stringify(all));
+  }
+  function renderRanking() {
+    let all = JSON.parse(localStorage.getItem("fnf_ranking") || "{}");
+    let list = (all[currentSong] || []);
+    if (!list.length) {
+      endRanking.style.display = "none";
+      return;
+    }
+    let html = "<h3>Ranking: "+(currentMusicTitle || currentSong)+"</h3><table><tr><th>#</th><th>Nome</th><th>Pontos</th><th>Acertos</th><th>Erros</th><th>Modo</th></tr>";
+    list.forEach((e,i)=>{
+      html+=`<tr>
+      <td>${i+1}</td>
+      <td>${e.nome.replace(/[<>]/g,'')}</td>
+      <td>${e.score}</td>
+      <td>${e.hits}</td>
+      <td>${e.misses}</td>
+      <td>${e.mode==="easy"?"Fácil":e.mode==="medium"?"Médio":"Impossível"}</td>
+      </tr>`;
+    });
+    html+="</table>";
+    endRanking.innerHTML = html;
+    endRanking.style.display = "block";
+  }
+
+  function showGlobalRanking() {
+    hideAllPages();
+    rankingScreen.style.display = "flex";
+    globalRankingContainer.innerHTML = "";
+    let all = JSON.parse(localStorage.getItem("fnf_ranking") || "{}");
+    let rows = [];
+    Object.keys(all).forEach(file => {
+      let musicTitle = "";
+      Object.values(musicData).forEach(arr=>{
+        let found=arr.find(m=>m.file===file);
+        if(found) musicTitle=found.title;
+      });
+      all[file].forEach(e=>{
+        rows.push({
+          musica: musicTitle || file,
+          file: file,
+          score: e.score,
+          hits: e.hits,
+          misses: e.misses,
+          mode: e.mode,
+          nome: e.nome
+        });
+      });
+    });
+    rows = rows.sort((a,b)=>b.score-a.score);
+    let html = "<table><caption>Top Scores (todas as músicas)</caption><tr><th>#</th><th>Música</th><th>Nome</th><th>Pontos</th><th>Acertos</th><th>Erros</th><th>Modo</th></tr>";
+    rows.forEach((e,i)=>{
+      html+=`<tr>
+      <td>${i+1}</td>
+      <td>${e.musica}</td>
+      <td>${e.nome.replace(/[<>]/g,'')}</td>
+      <td>${e.score}</td>
+      <td>${e.hits}</td>
+      <td>${e.misses}</td>
+      <td>${e.mode==="easy"?"Fácil":e.mode==="medium"?"Médio":"Impossível"}</td>
+      </tr>`;
+    });
+    if(!rows.length) html+="<tr><td colspan=7>Nenhuma pontuação ainda.</td></tr>";
+    html+="</table>";
+    globalRankingContainer.innerHTML = html;
+  }
+  function closeGlobalRanking() {
+    showMenu();
+  }
+
+  function restartGame() {
+    resetGame(true);
+    nextStepAfterDifficulty = "scenario";
+    setTimeout(function(){
+      openScenarioSelect();
+    }, 100);
+  }
+
+  function goToMenu() {
+    showMenu();
+  }
+
+  function endGame() {
+    resetGame(true);
+    showMenu();
+  }
+
+  function togglePause() {
+    playClickSound();
+    if(isPaused) {
+      isPaused = false;
+      music.play();
+      if(currentScenario && currentScenario.type === "video") customScenarioBg.play();
+      if(currentCategory === "alien") bgVideo.play();
+      if(currentCategory === "rock") bgVideoRock.play();
+      if(currentCategory === "plug") bgVideoPlug.play();
+      pauseButton.textContent = "Pausar";
+    } else {
+      isPaused = true;
+      music.pause();
+      bgVideo.pause();
+      bgVideoRock.pause();
+      bgVideoPlug.pause();
+      customScenarioBg.pause && customScenarioBg.pause();
+      pauseButton.textContent = "Continuar";
+    }
+  }
+
+  // ----------- TELA DE CONFIGURAÇÕES --------------
+  function openConfigScreen() {
+    hideAllPages();
+    configScreen.style.display = "flex";
+    // Pega configuração salva ou padrão
+    let keys = JSON.parse(localStorage.getItem("fnf_custom_keys") || "{}");
+    document.getElementById("keyLeft").value = keys.left || "";
+    document.getElementById("keyDown").value = keys.down || "";
+    document.getElementById("keyUp").value = keys.up || "";
+    document.getElementById("keyRight").value = keys.right || "";
+  }
+  function closeConfigScreen() {
+    showMenu();
+  }
+  function saveConfigKeys() {
+    let left = document.getElementById("keyLeft").value.trim();
+    let down = document.getElementById("keyDown").value.trim();
+    let up = document.getElementById("keyUp").value.trim();
+    let right = document.getElementById("keyRight").value.trim();
+    localStorage.setItem("fnf_custom_keys", JSON.stringify({left, down, up, right}));
+    alert("Teclas salvas!");
+    closeConfigScreen();
+  }
+
+  // ----------- TELA DE CRÉDITOS --------------
+  function openCreditsScreen() {
+    hideAllPages();
+    creditsScreen.style.display = "flex";
+  }
+  function closeCreditsScreen() {
+    showMenu();
+  }
+
+  window.onload = () => {
+    reloadAddedMusics();
+    hideAllPages();
+    splash.style.display = "flex";
+  };
+</script>
+</body>
+</html>
